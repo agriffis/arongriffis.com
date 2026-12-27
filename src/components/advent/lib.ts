@@ -10,7 +10,7 @@ export interface Segment {
   b: Point
 }
 
-class Reduced<T> extends Error {
+export class Reduced<T> extends Error {
   value: T
   constructor(value: T) {
     super()
@@ -55,7 +55,7 @@ reduce.indexed = (items, fn, initial) => {
     return R.reduce.indexed(
       items,
       (...args) => {
-        const r = fn(...args)
+        const r = fn(...(args as [any, any, number, any[]]))
         if (r instanceof Reduced) {
           throw r
         }
@@ -110,7 +110,7 @@ export const files = <T>(xs: T[], n: number): T[][] =>
 
 function _dissoc({...o}: object, ks: string | string[]) {
   for (const k of typeof ks === 'string' ? [ks] : ks) {
-    delete o[k]
+    delete (o as Record<string, unknown>)[k]
   }
   return o
 }
@@ -131,4 +131,4 @@ export function countSubstr(s: string, c: string): number {
   return num
 }
 
-export const int = x => parseInt(x)
+export const int = (x: string) => parseInt(x)

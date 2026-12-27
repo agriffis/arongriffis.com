@@ -40,9 +40,9 @@ function split(s: string): string | undefined {
   if (m) {
     const n = int(m[0])
     return (
-      s.substring(0, m.index) +
+      s.substring(0, m.index!) +
       `[${floor(n / 2)},${ceil(n / 2)}]` +
-      s.substring(m.index + m[0].length)
+      s.substring(m.index! + m[0].length)
     )
   }
 }
@@ -56,7 +56,7 @@ function snail(s: string): string {
   )
 }
 
-function add(a, b) {
+function add(a: string, b: string) {
   return snail(`[${a},${b}]`)
 }
 

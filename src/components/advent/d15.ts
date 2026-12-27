@@ -28,7 +28,7 @@ const measure = (grid: number[]): number => {
     // Scan left-to-right, top-to-bottom.
     for (let i = 1; i < grid.length; i++) {
       const c = Math.min(
-        (cost[left(i)] ?? Infinity) + grid[i],
+        (cost[left(i)!] ?? Infinity) + grid[i],
         (cost[up(i)] ?? Infinity) + grid[i],
       )
       if (c < cost[i]) {
@@ -41,7 +41,7 @@ const measure = (grid: number[]): number => {
     // the right/down checks in the first loop, for the domino effect.
     for (let i = grid.length - 2; i; i--) {
       const c = Math.min(
-        (cost[right(i)] ?? Infinity) + grid[i],
+        (cost[right(i)!] ?? Infinity) + grid[i],
         (cost[down(i)] ?? Infinity) + grid[i],
       )
       if (c < cost[i]) {
@@ -57,7 +57,7 @@ const measure = (grid: number[]): number => {
 }
 
 export const d15a = ({input = inputs.d15}: {input: string}) => {
-  const grid = input.match(/\S/g).map(parse10)
+  const grid = input.match(/\S/g)!.map(parse10)
   return measure(grid)
 }
 
@@ -80,6 +80,6 @@ const expand = (grid: number[], z: number) => {
 }
 
 export const d15b = ({input = inputs.d15}: {input: string}) => {
-  const grid = input.match(/\S/g).map(parse10)
+  const grid = input.match(/\S/g)!.map(parse10)
   return measure(expand(grid, 5))
 }

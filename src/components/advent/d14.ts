@@ -20,7 +20,7 @@ const parsePairs = (input: string) => {
 type Rule = [string, string, string]
 
 const parseRules = (input: string) =>
-  ranks(input.match(/\w+/g), 2).map(
+  ranks(input.match(/\w+/g)!, 2).map(
     ([pair, ins]) => [pair, pair[0] + ins, ins + pair[1]] as Rule,
   )
 

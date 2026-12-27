@@ -17,7 +17,7 @@ import {
   ranks,
   files,
 } from './lib'
-import type {Point, Segment} from './lib'
+import type {Point, Reduced, Segment} from './lib'
 
 export const d1a = ({input = inputs.d1}: {input?: string}) =>
   R.pipe(
@@ -167,7 +167,7 @@ const d4 = ({
   )
 
   // Pick the winning (or losing) board.
-  const winning = pick(bingos)
+  const winning = pick(bingos)!
 
   // Unmarked numbers are those that haven't been called by the winning.turn
   const unmarked = sum(winning.board.filter(x => order[x] > winning.turn))
@@ -215,7 +215,7 @@ export const d5 = ({
         (seen, p) => ((seen[p] = (seen[p] || 0) + 1), seen),
         seen,
       ),
-    {},
+    {} as Record<string, number>,
   )
   return Object.values(seen).filter(n => n > 1).length
 }
@@ -303,6 +303,7 @@ function sole<T = any>(xs: Set<T> | Array<T>): T {
   for (let member of xs) {
     return member
   }
+  throw new Error('unreachable')
 }
 
 function equals(a: Set<any>, b: Set<any>) {
@@ -454,17 +455,19 @@ export const d9b = ({input = inputs.d9}: {input?: string}) => {
   )
 }
 
+type Score = [stack: string[], score: number]
+
 export const d10a = ({input = inputs.d10}: {input?: string}) => {
   const lines = clean(input).split(/\n/)
-  const pairs = {'(': ')', '[': ']', '{': '}', '<': '>'}
-  const points = {')': 3, ']': 57, '}': 1197, '>': 25137}
+  const pairs: Record<string, string> = {'(': ')', '[': ']', '{': '}', '<': '>'}
+  const points: Record<string, number> = {')': 3, ']': 57, '}': 1197, '>': 25137}
   const lineScore = (line: string) =>
     reduce(
       Array.from(line),
-      ([stack]: [string[], number], c) => {
+      ([stack]: Score, c): Score | Reduced<Score> => {
         if (points[c]) {
-          if (pairs[R.last(stack)] !== c) {
-            return reduced([[], points[c]])
+          if (pairs[R.last(stack)!] !== c) {
+            return reduced<Score>([[], points[c]])
           }
           stack.pop()
         } else {
@@ -472,22 +475,22 @@ export const d10a = ({input = inputs.d10}: {input?: string}) => {
         }
         return [stack, 0]
       },
-      [[], 0],
+      [[], 0] as Score,
     )[1]
   return sum(lines.map(lineScore))
 }
 
 export const d10b = ({input = inputs.d10}: {input?: string}) => {
   const lines = clean(input).split(/\n/)
-  const pairs = {'(': ')', '[': ']', '{': '}', '<': '>'}
-  const points = {')': 1, ']': 2, '}': 3, '>': 4}
+  const pairs: Record<string, string> = {'(': ')', '[': ']', '{': '}', '<': '>'}
+  const points: Record<string, number> = {')': 1, ']': 2, '}': 3, '>': 4}
   const lineScore = (line: string) =>
     reduce.indexed(
       Array.from(line),
-      ([stack]: [string[], number], c, i) => {
+      ([stack]: Score, c, i): Score | Reduced<Score> => {
         if (points[c]) {
-          if (pairs[R.last(stack)] !== c) {
-            return reduced([[], 0])
+          if (pairs[R.last(stack)!] !== c) {
+            return reduced<Score>([[], 0])
           }
           stack.pop()
         } else {
@@ -503,7 +506,7 @@ export const d10b = ({input = inputs.d10}: {input?: string}) => {
         }
         return [stack, 0]
       },
-      [[], 0],
+      [[], 0] as Score,
     )[1]
   const scores = lines.map(lineScore).filter(Boolean)
   return scores.sort((a, b) => a - b)[(scores.length + 1) / 2 - 1]
@@ -583,7 +586,7 @@ export const d12 = ({
         graph[v].push(k)
       }
       return graph
-    }, {})
+    }, {} as Record<string, string[]>)
   let n = 0
   const walk = (node: string) => {
     if (node === 'end') {
@@ -598,9 +601,9 @@ export const d12 = ({
   return n
 }
 
-export const d12a = props => {
+export const d12a = (props: DayProps) => {
   const sm = (s: string) => s.charCodeAt(0) >= 97
-  const v = {}
+  const v: Record<string, boolean> = {}
   return d12({
     ...props,
     pre: (node: string) => (v[node] ? false : ((v[node] = sm(node)), true)),
@@ -608,10 +611,10 @@ export const d12a = props => {
   })
 }
 
-export const d12b = props => {
+export const d12b = (props: DayProps) => {
   const sm = (s: string) => s.charCodeAt(0) >= 97
-  const v = {}
-  let twice = null
+  const v: Record<string, boolean> = {}
+  let twice: string | null = null
   return d12({
     ...props,
     pre: (node: string) =>

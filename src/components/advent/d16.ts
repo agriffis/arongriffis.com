@@ -1,7 +1,7 @@
 import * as inputs from './inputs'
 import {sum, product, min, max, gt, lt, eq} from './lib'
 
-const pad = (s: string) => (s.length % 4 ? pad('0' + s) : s)
+const pad = (s: string): string => (s.length % 4 ? pad('0' + s) : s)
 
 function bitstr(input: string, startbit = 0, bitlen = input.length * 4) {
   const index = Math.floor(startbit / 4)
@@ -25,7 +25,7 @@ interface Packet {
 
 function parse(bits: string, start = 0): Packet {
   if (!/[^0]/.test(bits)) {
-    return // padding at end of input
+    return undefined as never // padding at end of input
   }
   let cur = start
   const bs = (len: number) => {
@@ -86,7 +86,10 @@ function packets(bits: string, start = 0, npackets = Infinity) {
   }
 }
 
-function* depthFirst<T extends {children?: T[]}>(node: T, fn = x => x) {
+function* depthFirst<T extends {children?: T[]}>(
+  node: T,
+  fn: (node: T) => any = x => x,
+): Generator<any> {
   for (const child of node.children || []) {
     yield* depthFirst(child, fn)
   }
@@ -96,12 +99,12 @@ function* depthFirst<T extends {children?: T[]}>(node: T, fn = x => x) {
 function run(
   {type, children, value}: Packet,
   dispatch: Array<(x: any) => any>,
-) {
+): any {
   const adults = children && children.map(child => run(child, dispatch))
   return dispatch[type](adults || value)
 }
 
-const DISPATCH = [
+const DISPATCH: Array<(x: any) => any> = [
   sum,
   product,
   min,
@@ -112,7 +115,7 @@ const DISPATCH = [
   xs => BigInt(eq(xs)),
 ]
 
-const DISPATCH_PYTHON = [
+const DISPATCH_PYTHON: Array<(x: any) => any> = [
   xs => '(' + xs.map(String).join(' + ') + ')',
   xs => '(' + xs.map(String).join(' * ') + ')',
   xs => 'min([' + xs.map(String).join(', ') + '])',
@@ -123,7 +126,7 @@ const DISPATCH_PYTHON = [
   xs => '(1 if ' + xs.map(String).join(' == ') + ' else 0)',
 ]
 
-export function d16({input = inputs.d16, part}) {
+export function d16({input = inputs.d16, part}: {input?: string; part: 'a' | 'b'}) {
   const packet = parse(bitstr(input))
   if (part === 'a') {
     return sum(Array.from(depthFirst(packet, node => node.version)))

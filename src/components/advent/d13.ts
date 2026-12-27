@@ -24,12 +24,15 @@ const fold = (dots: Point[], f: Point) =>
   )
 
 const draw = (dots: Point[]) => {
-  const ds = dots.reduce((o, {x, y}) => {
-    o[y] = o[y] || {}
-    o[y][x] = true
-    return o
-  }, {})
-  const [[minx, maxx], [miny, maxy]] = ['x', 'y']
+  const ds = dots.reduce(
+    (o, {x, y}) => {
+      o[y] = o[y] || {}
+      o[y][x] = true
+      return o
+    },
+    {} as Record<number, Record<number, boolean>>,
+  )
+  const [[minx, maxx], [miny, maxy]] = (['x', 'y'] as const)
     .map(a => dots.map(p => p[a]))
     .map(ds => juxt(ds, [min, max])) as [[number, number], [number, number]]
   return R.range(miny, maxy + 1)
